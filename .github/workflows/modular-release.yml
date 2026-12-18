@@ -1,69 +1,38 @@
 name: Modular Release
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - modular
-    paths-ignore:
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/modular-check-libs-docs.yml"
-      - ".github/workflows/modular-check-libs.yml"
-
 jobs:
   release:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: Linux
-            os: ubuntu-latest
+        - name: Linux
+          os: ubuntu-latest
     runs-on: ${{matrix.os}}
     defaults:
       run:
         working-directory: ${{github.workspace}}/boostroot
     steps:
-      - name: "Checkout"
-        uses: actions/checkout@main
-        with: { submodules: true, path: "boostroot" }
-      - name: "Setup"
-        run: |
-          sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y
-          sudo apt-get -o Acquire::Retries=3 update -y
-          sudo apt-get -o Acquire::Retries=3 -y install \
-            asciidoctor \
-            bison \
-            cmake \
-            curl \
-            default-jre-headless \
-            docbook \
-            docbook-xml \
-            docbook-xsl \
-            docutils-common \
-            docutils-doc \
-            dos2unix \
-            doxygen \
-            flex \
-            ghostscript \
-            graphviz \
-            libsaxonhe-java \
-            python3-myst-parser \
-            p7zip-full \
-            python3-dev \
-            ruby \
-            texlive \
-            texlive-latex-extra \
-            unzip \
-            xsltproc
-          pip3 install future
-          wget "https://raw.githubusercontent.com/boostorg/release-tools/develop/ci_boost_common.py" -P ${{github.workspace}}
-          wget "https://raw.githubusercontent.com/boostorg/release-tools/develop/ci_boost_release.py" -P ${{github.workspace}}
-          sed -i "s/, libdoc_branch/, 'develop'/" ${{github.workspace}}/ci_boost_release.py
-          python3 ${{github.workspace}}/ci_boost_release.py install
-          pip3 install --user --upgrade Sphinx==5.2.1
-          sudo gem install asciidoctor asciidoctor-diagram
-      - name: "Release"
-        run: |
-          python3 ${{github.workspace}}/ci_boost_release.py checkout_post
-          EOL=LF python3 ${{github.workspace}}/ci_boost_release.py test_pre
-          EOL=LF python3 ${{github.workspace}}/ci_boost_release.py test_override
+    - name: Checkout
+      uses: actions/checkout@main
+      with:
+        submodules: true
+        path: boostroot
+    - name: Setup
+      run: "sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y\nsudo apt-get -o Acquire::Retries=3 update -y\nsudo apt-get -o Acquire::Retries=3 -y install \\\n  asciidoctor \\\n  bison \\\n  cmake \\\n  curl \\\n  default-jre-headless \\\n  docbook \\\n  docbook-xml \\\n  docbook-xsl \\\n  docutils-common \\\n  docutils-doc \\\n  dos2unix \\\n  doxygen \\\n  flex \\\n  ghostscript \\\n  graphviz \\\n  libsaxonhe-java \\\n  python3-myst-parser \\\n  p7zip-full \\\n  python3-dev \\\n  ruby \\\n  texlive \\\n  texlive-latex-extra \\\n  unzip \\\n  xsltproc\npip3 install future\nwget \"https://raw.githubusercontent.com/boostorg/release-tools/develop/ci_boost_common.py\" -P ${{github.workspace}}\nwget \"https://raw.githubusercontent.com/boostorg/release-tools/develop/ci_boost_release.py\" -P ${{github.workspace}}\nsed -i \"s/, libdoc_branch/, 'develop'/\" ${{github.workspace}}/ci_boost_release.py\npython3 ${{github.workspace}}/ci_boost_release.py install\npip3 install --user --upgrade Sphinx==5.2.1\nsudo gem install asciidoctor asciidoctor-diagram\n"
+    - name: Release
+      run: 'python3 ${{github.workspace}}/ci_boost_release.py checkout_post
+
+        EOL=LF python3 ${{github.workspace}}/ci_boost_release.py test_pre
+
+        EOL=LF python3 ${{github.workspace}}/ci_boost_release.py test_override
+
+        '
+'on':
+  workflow_dispatch: null
+  push:
+    branches:
+    - modular
+    paths-ignore:
+    - .github/workflows/ci.yml
+    - .github/workflows/modular-check-libs-docs.yml
+    - .github/workflows/modular-check-libs.yml
